@@ -41,8 +41,7 @@ export const CarDisplay: React.FC<CarDisplayProps> = ({
     <div className="w-full relative">
       <div
         className={cn("relative", isMobile && "cursor-pointer")}
-        onClick={isMobile ? handleCanvasClick : undefined}
-      >
+        onClick={isMobile ? handleCanvasClick : undefined}>
         <CarCanvas
           ref={carCanvasRef}
           carImage={carImageUrl}
@@ -56,26 +55,13 @@ export const CarDisplay: React.FC<CarDisplayProps> = ({
         <Button
           onClick={(e) => {
             e.stopPropagation();
-            handleCanvasClick();
-          }}
-          variant="ghost"
-          size="icon"
-          className="absolute bottom-1 right-12 h-8 w-8 sm:h-10 sm:w-10 sm:bottom-4 sm:right-16 bg-transparent hover:bg-transparent hover:text-primary"
-          aria-label="Zoom Image"
-        >
-          <Maximize2 className="h-4 w-4 sm:h-5 sm:w-5" />
-        </Button>
-        <Button
-          onClick={(e) => {
-            e.stopPropagation();
             handleDownloadImage();
           }}
           disabled={!car}
           variant="ghost"
           size="icon"
           className="absolute bottom-1 right-2 h-8 w-8 sm:h-10 sm:w-10 sm:bottom-4 sm:right-4 bg-transparent hover:bg-transparent hover:text-primary"
-          aria-label="Download Car Image"
-        >
+          aria-label="Download Car Image">
           <DownloadIcon />
         </Button>
       </div>
