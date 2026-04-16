@@ -42,6 +42,11 @@ export const AlloySelection: React.FC<AlloySelectionProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState("design");
 
+  const handleSizeSelect = (sizeId: number) => {
+    onSelectSize(sizeId);
+    setActiveTab("design");
+  };
+
   const handleDesignSelect = (designId: number) => {
     onSelectDesign(designId);
     // On mobile-like view (or general tab navigation), we might want to auto-switch
@@ -78,7 +83,7 @@ export const AlloySelection: React.FC<AlloySelectionProps> = ({
             <SizePicker
               sizes={availableSizes}
               selectedDiameter={selectedSize}
-              onSelectSize={onSelectSize}
+              onSelectSize={handleSizeSelect}
               minDiameter={minDiameter}
             />
           </div>
@@ -89,7 +94,7 @@ export const AlloySelection: React.FC<AlloySelectionProps> = ({
           <SizePicker
             sizes={availableSizes}
             selectedDiameter={selectedSize}
-            onSelectSize={onSelectSize}
+            onSelectSize={handleSizeSelect}
             minDiameter={minDiameter}
           />
         </div>

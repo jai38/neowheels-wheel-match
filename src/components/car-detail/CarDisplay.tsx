@@ -58,11 +58,11 @@ export const CarDisplay: React.FC<CarDisplayProps> = ({
             handleDownloadImage();
           }}
           disabled={!car}
-          variant="ghost"
+          variant="default"
           size="icon"
-          className="absolute bottom-1 right-2 h-8 w-8 sm:h-10 sm:w-10 sm:bottom-4 sm:right-4 bg-transparent hover:bg-transparent hover:text-primary"
+          className="absolute bottom-2 right-2 h-12 w-12 sm:h-14 sm:w-14 sm:bottom-4 sm:right-4 bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg rounded-full z-10"
           aria-label="Download Car Image">
-          <DownloadIcon />
+          <DownloadIcon className="w-6 h-6 sm:w-7 sm:h-7" />
         </Button>
       </div>
     </div>
