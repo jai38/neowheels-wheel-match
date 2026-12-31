@@ -1,10 +1,13 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Maximize2 } from "lucide-react";
-import CarCanvas, { CarCanvasRef } from "@/components/CarCanvas";
+import CarCanvas, { CarCanvasRef, CarGeometry } from "@/components/CarCanvas";
 import { DownloadIcon } from "@/components/icons/DownloadIcon";
 import { cn } from "@/lib/utils";
 import type { Car } from "@/lib/api";
+import type { DriveEngine } from "@/lib/drive/driveEngine";
+import { DriveControls } from "./DriveControls";
+import { Speedometer } from "./Speedometer";
 
 interface CarDisplayProps {
   car: Car;
@@ -15,6 +18,8 @@ interface CarDisplayProps {
   wheelImage: string;
   handleDownloadImage: () => void;
   wheelSize?: number;
+  engine: DriveEngine;
+  onGeometry: (geometry: CarGeometry) => void;
 }
 
 export const CarDisplay: React.FC<CarDisplayProps> = ({
@@ -26,6 +31,8 @@ export const CarDisplay: React.FC<CarDisplayProps> = ({
   wheelImage,
   handleDownloadImage,
   wheelSize,
+  engine,
+  onGeometry,
 }) => {
   // console.log("Rendering CarDisplay:", { carImageUrl, wheelImage }); // Removed log for cleanliness
 
@@ -51,6 +58,8 @@ export const CarDisplay: React.FC<CarDisplayProps> = ({
           x_rear={car.x_rear ?? 0}
           y_rear={car.y_rear ?? 0}
           wheelSize={wheelSize || car.wheelSize}
+          engine={engine}
+          onGeometry={onGeometry}
         />
         <Button
           onClick={(e) => {
@@ -65,6 +74,14 @@ export const CarDisplay: React.FC<CarDisplayProps> = ({
           <DownloadIcon className="w-6 h-6 sm:w-7 sm:h-7" />
         </Button>
       </div>
+      <Speedometer
+        engine={engine}
+        className="pointer-events-none absolute right-0 top-0 z-10 h-24 w-24 -translate-y-9 sm:h-36 sm:w-36 sm:-translate-y-12 lg:h-48 lg:w-48 xl:h-56 xl:w-56"
+      />
+      <DriveControls
+        engine={engine}
+        className="relative z-10 mt-2 lg:absolute lg:bottom-4 lg:left-1/2 lg:mt-0 lg:w-[26rem] lg:-translate-x-1/2"
+      />
     </div>
   );
 };

@@ -1,16 +1,17 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCarStore } from "@/stores/useCarStore";
-import { CarCanvasRef } from "@/components/CarCanvas";
+import { CarCanvasRef, CarGeometry } from "@/components/CarCanvas";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ImageViewerModal } from "@/components/ImageViewerModal";
-import carBackground from "@/assets/car_background.png";
+import { useDriveEngine } from "@/hooks/useDriveEngine";
 import { useCarData } from "@/hooks/useCarData";
 import { useAlloySelection } from "@/hooks/useAlloySelection";
 import { CarHeader } from "@/components/car-detail/CarHeader";
 import { CarDisplay } from "@/components/car-detail/CarDisplay";
+import { DriveScene } from "@/components/car-detail/DriveScene";
 import { AlloySelection } from "@/components/car-detail/AlloySelection";
 import logo from "@/assets/logo-black-text.png";
 
@@ -20,6 +21,10 @@ const CarDetail = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const carCanvasRef = useRef<CarCanvasRef>(null);
+
+  // Driving animation
+  const engine = useDriveEngine();
+  const [geometry, setGeometry] = useState<CarGeometry | null>(null);
 
   // Store actions
   const {
@@ -46,6 +51,9 @@ const CarDetail = () => {
     selectedAlloyFinish,
     wheelImage,
   } = useAlloySelection(allAlloys, minDiameter);
+
+  // Give a newly picked wheel its full time on screen before the car stops.
+  useEffect(() => engine.extendHold(), [engine, wheelImage]);
 
   // Derived Values
   const carImageUrl = car?.carImage || "";
@@ -82,7 +90,7 @@ const CarDetail = () => {
   };
 
   const handleDownloadImage = useCallback(async () => {
-    const originalCanvas = carCanvasRef.current?.getCanvas();
+    const originalCanvas = carCanvasRef.current?.getStillCanvas();
     if (originalCanvas) {
       try {
         const tempCanvas = document.createElement("canvas");
@@ -155,7 +163,7 @@ const CarDetail = () => {
   }, [carTitle, toast]);
 
   const handleCanvasClick = useCallback(async () => {
-    const originalCanvas = carCanvasRef.current?.getCanvas();
+    const originalCanvas = carCanvasRef.current?.getStillCanvas();
     if (originalCanvas) {
       try {
         const tempCanvas = document.createElement("canvas");
@@ -237,10 +245,7 @@ const CarDetail = () => {
   return (
     <>
       <div className="relative w-full overflow-hidden bg-muted/30">
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${carBackground})` }}
-        />
+        <DriveScene engine={engine} carCanvasRef={carCanvasRef} geometry={geometry} />
 
         <div className="relative z-10 w-full container mx-auto px-4 py-4">
           <CarHeader carTitle={carTitle} />
@@ -253,6 +258,8 @@ const CarDetail = () => {
             wheelImage={wheelImage}
             handleDownloadImage={handleDownloadImage}
             wheelSize={adjustedWheelSize}
+            engine={engine}
+            onGeometry={setGeometry}
           />
         </div>
       </div>
