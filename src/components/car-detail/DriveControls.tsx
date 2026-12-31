@@ -49,20 +49,20 @@ export const DriveControls: React.FC<{ engine: DriveEngine; className?: string }
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm leading-tight">
           <span className="truncate text-white/75">{status}</span>
-          <span className="whitespace-nowrap font-semibold tabular-nums">{target} mph</span>
+          <span className="whitespace-nowrap font-semibold tabular-nums">{target} km/h</span>
         </div>
         <SliderPrimitive.Root
           value={[target]}
           min={MIN_SPEED}
           max={MAX_SPEED}
-          step={5}
-          onValueChange={([mph]) => engine.setTarget(mph)}
+          step={10}
+          onValueChange={([kmh]) => engine.setTarget(kmh)}
           className="relative flex h-5 w-full touch-none select-none items-center">
           <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-white/25">
             <SliderPrimitive.Range className="absolute h-full bg-primary" />
           </SliderPrimitive.Track>
           <SliderPrimitive.Thumb
-            aria-label="Speed in miles per hour"
+            aria-label="Speed in kilometres per hour"
             className="block h-5 w-5 rounded-full border-2 border-primary bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           />
         </SliderPrimitive.Root>

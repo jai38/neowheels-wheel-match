@@ -5,10 +5,10 @@ import { useDriveState } from "@/hooks/useDriveEngine";
 const START = -130;
 const SWEEP = 260;
 
-const angleFor = (mph: number) => START + (mph / MAX_SPEED) * SWEEP;
+const angleFor = (kmh: number) => START + (kmh / MAX_SPEED) * SWEEP;
 
-const pointAt = (mph: number, radius: number) => {
-  const a = ((angleFor(mph) - 90) * Math.PI) / 180;
+const pointAt = (kmh: number, radius: number) => {
+  const a = ((angleFor(kmh) - 90) * Math.PI) / 180;
   return { x: 100 + radius * Math.cos(a), y: 100 + radius * Math.sin(a) };
 };
 
@@ -18,7 +18,7 @@ const arcPath = (radius: number) => {
   return `M ${from.x} ${from.y} A ${radius} ${radius} 0 1 1 ${to.x} ${to.y}`;
 };
 
-const TICKS = Array.from({ length: MAX_SPEED / 5 + 1 }, (_, i) => i * 5);
+const TICKS = Array.from({ length: MAX_SPEED / 10 + 1 }, (_, i) => i * 10);
 const ARC = arcPath(86);
 
 /** The dial. The needle moves every frame without re-rendering React. */
@@ -33,10 +33,10 @@ export const Speedometer: React.FC<{ engine: DriveEngine; className?: string }> 
 
   useEffect(
     () =>
-      engine.onFrame(({ mph }) => {
-        needleRef.current?.setAttribute("transform", `rotate(${angleFor(mph)} 100 100)`);
-        trailRef.current?.setAttribute("stroke-dashoffset", `${1 - mph / MAX_SPEED}`);
-        if (numberRef.current) numberRef.current.textContent = `${Math.round(mph)}`;
+      engine.onFrame(({ kmh }) => {
+        needleRef.current?.setAttribute("transform", `rotate(${angleFor(kmh)} 100 100)`);
+        trailRef.current?.setAttribute("stroke-dashoffset", `${1 - kmh / MAX_SPEED}`);
+        if (numberRef.current) numberRef.current.textContent = `${Math.round(kmh)}`;
       }),
     [engine],
   );
@@ -48,7 +48,7 @@ export const Speedometer: React.FC<{ engine: DriveEngine; className?: string }> 
       viewBox="0 0 200 200"
       className={className}
       role="img"
-      aria-label={`Speedometer, set to ${target} miles per hour`}>
+      aria-label={`Speedometer, set to ${target} kilometres per hour`}>
       <circle cx="100" cy="100" r="98" fill="#0b0b0c" fillOpacity="0.86" />
       <circle cx="100" cy="100" r="97" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="1.5" />
       <path d={ARC} fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="6" strokeLinecap="round" />
@@ -63,13 +63,13 @@ export const Speedometer: React.FC<{ engine: DriveEngine; className?: string }> 
         strokeDashoffset="1"
       />
 
-      {TICKS.map((mph) => {
-        const major = mph % 20 === 0;
-        const outer = pointAt(mph, 79);
-        const inner = pointAt(mph, major ? 69 : 74);
-        const label = pointAt(mph, 57);
+      {TICKS.map((kmh) => {
+        const major = kmh % 40 === 0;
+        const outer = pointAt(kmh, 79);
+        const inner = pointAt(kmh, major ? 69 : 74);
+        const label = pointAt(kmh, 57);
         return (
-          <g key={mph}>
+          <g key={kmh}>
             <line
               x1={outer.x}
               y1={outer.y}
@@ -88,7 +88,7 @@ export const Speedometer: React.FC<{ engine: DriveEngine; className?: string }> 
                 fontWeight="600"
                 textAnchor="middle"
                 dominantBaseline="central">
-                {mph}
+                {kmh}
               </text>
             )}
           </g>
@@ -106,16 +106,16 @@ export const Speedometer: React.FC<{ engine: DriveEngine; className?: string }> 
       <text
         ref={numberRef}
         x="100"
-        y="160"
+        y="163"
         fill="#fff"
-        fontSize="34"
+        fontSize="30"
         fontWeight="700"
         textAnchor="middle"
         style={{ fontVariantNumeric: "tabular-nums" }}>
         0
       </text>
-      <text x="100" y="176" fill="#fff" fillOpacity="0.7" fontSize="13" textAnchor="middle">
-        mph
+      <text x="100" y="179" fill="#fff" fillOpacity="0.7" fontSize="13" textAnchor="middle">
+        km/h
       </text>
     </svg>
   );

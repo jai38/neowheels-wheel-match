@@ -161,7 +161,7 @@ const CarCanvas = React.forwardRef<CarCanvasRef, CarCanvasProps>(
             // The body leans on its springs and shivers slightly; the wheels stay planted.
             const shiver =
               Math.sin(frame.distance * 2.1) * Math.sin(frame.distance * 0.77);
-            const lift = shiver * Math.min(1.6, frame.mph / 40);
+            const lift = shiver * Math.min(1.6, frame.kmh / 65);
             const lean = frame.load * 0.005;
 
             context.setTransform(1, 0, 0, 1, 0, 0);

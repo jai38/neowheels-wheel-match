@@ -5,8 +5,8 @@
 export type DrivePhase = "idle" | "accelerating" | "cruising" | "braking";
 
 export interface DriveFrame {
-  /** Current speed in miles per hour. */
-  mph: number;
+  /** Current speed in kilometres per hour. */
+  kmh: number;
   /** Metres travelled since the page loaded. */
   distance: number;
   /** Metres per second. */
@@ -18,9 +18,9 @@ export interface DriveFrame {
   phase: DrivePhase;
 }
 
-export const MIN_SPEED = 10;
-export const MAX_SPEED = 120;
-export const DEFAULT_SPEED = 60;
+export const MIN_SPEED = 20;
+export const MAX_SPEED = 200;
+export const DEFAULT_SPEED = 100;
 
 /** How long the car holds the chosen speed before it stops by itself. */
 export const HOLD_SECONDS = 10;
@@ -28,21 +28,21 @@ export const HOLD_SECONDS = 10;
 /** Real radius of a car tyre in metres; sets the scale of the whole scene. */
 export const TYRE_RADIUS_METRES = 0.33;
 
-const SECONDS_TO_60 = 5;
-const SECONDS_FROM_60 = 3.5;
-const METRES_PER_SECOND_PER_MPH = 0.44704;
+const SECONDS_TO_100 = 5;
+const SECONDS_FROM_100 = 3.5;
+const METRES_PER_SECOND_PER_KMH = 1 / 3.6;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-/** Time to go between two speeds. 0 to 60 takes five seconds; faster takes longer. */
+/** Time to go between two speeds. 0 to 100 takes five seconds; faster takes longer. */
 const accelerationTime = (from: number, to: number) => {
-  const at = (mph: number) => SECONDS_TO_60 * Math.pow(mph / 60, 1.2);
+  const at = (kmh: number) => SECONDS_TO_100 * Math.pow(kmh / 100, 1.2);
   return Math.max(0.6, Math.abs(at(to) - at(from)));
 };
 
 const brakingTime = (from: number, to: number) =>
-  Math.max(0.6, (SECONDS_FROM_60 * Math.abs(from - to)) / 60);
+  Math.max(0.6, (SECONDS_FROM_100 * Math.abs(from - to)) / 100);
 
 /** Pulls away gently, gains speed quickly, then settles on the target. */
 const ease = (p: number) => {
@@ -60,7 +60,7 @@ export class DriveEngine {
   /** Whole seconds left before the automatic stop, or null when not holding. */
   secondsLeft: number | null = null;
 
-  private mph = 0;
+  private kmh = 0;
   private distance = 0;
   private load = 0;
   private ramp = { from: 0, to: 0, elapsed: 0, duration: 1 };
@@ -81,8 +81,8 @@ export class DriveEngine {
     this.rampTo(0, "braking");
   }
 
-  setTarget(mph: number) {
-    const next = clamp(Math.round(mph), MIN_SPEED, MAX_SPEED);
+  setTarget(kmh: number) {
+    const next = clamp(Math.round(kmh), MIN_SPEED, MAX_SPEED);
     if (next === this.target) return;
     this.target = next;
     if (this.phase === "accelerating" || this.phase === "cruising") {
@@ -124,19 +124,19 @@ export class DriveEngine {
     this.request = 0;
     this.phase = "idle";
     this.secondsLeft = null;
-    this.mph = 0;
+    this.kmh = 0;
     this.load = 0;
   }
 
   private rampTo(to: number, phase: DrivePhase) {
-    const slower = to < this.mph;
+    const slower = to < this.kmh;
     this.ramp = {
-      from: this.mph,
+      from: this.kmh,
       to,
       elapsed: 0,
       duration: slower
-        ? brakingTime(this.mph, to)
-        : accelerationTime(this.mph, to),
+        ? brakingTime(this.kmh, to)
+        : accelerationTime(this.kmh, to),
     };
     this.held = 0;
     this.secondsLeft = null;
@@ -157,9 +157,9 @@ export class DriveEngine {
     this.advance(dt);
 
     const frame: DriveFrame = {
-      mph: this.mph,
+      kmh: this.kmh,
       distance: this.distance,
-      metresPerSecond: this.mph * METRES_PER_SECOND_PER_MPH,
+      metresPerSecond: this.kmh * METRES_PER_SECOND_PER_KMH,
       load: this.load,
       dt,
       phase: this.phase,
@@ -171,13 +171,13 @@ export class DriveEngine {
   };
 
   private advance(dt: number) {
-    const before = this.mph;
+    const before = this.kmh;
 
     if (this.phase === "accelerating" || this.phase === "braking") {
       const { from, to, duration } = this.ramp;
       this.ramp.elapsed += dt;
       const p = clamp(this.ramp.elapsed / duration, 0, 1);
-      this.mph = from + (to - from) * ease(p);
+      this.kmh = from + (to - from) * ease(p);
       if (p >= 1) this.arrive();
     } else if (this.phase === "cruising") {
       this.held += dt;
@@ -190,16 +190,16 @@ export class DriveEngine {
     }
 
     this.distance +=
-      ((before + this.mph) / 2) * METRES_PER_SECOND_PER_MPH * dt;
+      ((before + this.kmh) / 2) * METRES_PER_SECOND_PER_KMH * dt;
 
-    // 0-60 in five seconds averages 12 mph gained per second.
-    const push = dt > 0 ? clamp((this.mph - before) / dt / 16, -1.4, 1.2) : 0;
+    // 0-100 in five seconds averages 20 km/h gained per second.
+    const push = dt > 0 ? clamp((this.kmh - before) / dt / 26, -1.4, 1.2) : 0;
     this.load += (push - this.load) * Math.min(1, dt * 7);
     if (this.phase === "idle") this.load = 0;
   }
 
   private arrive() {
-    this.mph = this.ramp.to;
+    this.kmh = this.ramp.to;
     if (this.phase === "braking") {
       this.phase = "idle";
       this.secondsLeft = null;
