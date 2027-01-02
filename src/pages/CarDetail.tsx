@@ -11,6 +11,7 @@ import { useCarData } from "@/hooks/useCarData";
 import { useAlloySelection } from "@/hooks/useAlloySelection";
 import { CarHeader } from "@/components/car-detail/CarHeader";
 import { CarDisplay } from "@/components/car-detail/CarDisplay";
+import { ColorSelector } from "@/components/car-detail/ColorSelector";
 import { AlloySelection } from "@/components/car-detail/AlloySelection";
 import logo from "@/assets/logo-black-text.png";
 
@@ -33,7 +34,8 @@ const CarDetail = () => {
   const [imageViewerUrl, setImageViewerUrl] = useState<string | null>(null);
 
   // Custom Hooks
-  const { car, allAlloys, loading, error } = useCarData(id);
+  const { car, allAlloys, colorCars, loading, error, selectColor } =
+    useCarData(id);
 
   const minDiameter = car?.model?.defaultAlloySize || 0;
 
@@ -256,6 +258,12 @@ const CarDetail = () => {
           />
         </div>
       </div>
+
+      <ColorSelector
+        cars={colorCars}
+        currentColorId={car.colorId}
+        onSelectColor={selectColor}
+      />
 
       <AlloySelection
         carId={car.id}
