@@ -12,6 +12,8 @@ export const useCarData = (id: string | undefined) => {
   const [allAlloys, setAllAlloys] = useState<Alloy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [colorCars, setColorCars] = useState<Car[]>([]);
+  const modelId = car?.modelId;
 
   useEffect(() => {
     let isMounted = true;
@@ -115,35 +117,44 @@ export const useCarData = (id: string | undefined) => {
     };
   }, [id, navigate, setCurrentCarId, resetSelections, toast]);
 
-  const fetchCarByColor = useCallback(
-    async (colorId: number) => {
-      if (!car?.modelId) return;
+  // Each color of a model is its own car record, with its own photo. Load them
+  // separately so the page still works if this request fails.
+  useEffect(() => {
+    setColorCars([]);
+    if (!modelId) return;
 
-      try {
-        const carsData = await carService.getCars({
-          modelId: car.modelId,
-          colorId: colorId,
-          limit: 1,
-          isActive: true,
-        });
+    let isMounted = true;
+    carService
+      .getCars({ modelId, isActive: true, limit: 100 })
+      .then(({ cars }) => {
+        if (!isMounted) return;
+        const byColor = new Map<number, Car>();
+        cars
+          .filter((c) => c.modelId === modelId && c.color && c.carImage)
+          .forEach((c) => {
+            if (!byColor.has(c.colorId)) byColor.set(c.colorId, c);
+          });
+        setColorCars(
+          Array.from(byColor.values()).sort((a, b) => a.colorId - b.colorId),
+        );
+      })
+      .catch((err) => console.error("Failed to fetch car colors:", err));
 
-        if (carsData.cars.length > 0) {
-          const newCar = carsData.cars[0];
-          setCar(newCar);
-          setCurrentCarId(newCar.id);
-          // Note: We intentionally do NOT reset allAlloys here as they are model-specific
-        }
-      } catch (err) {
-        console.error("Failed to fetch car by color:", err);
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to update car color.",
-        });
-      }
+    return () => {
+      isMounted = false;
+    };
+  }, [modelId]);
+
+  // Alloys belong to the model, so the chosen alloy stays on when the color changes.
+  const selectColor = useCallback(
+    (colorId: number) => {
+      const next = colorCars.find((c) => c.colorId === colorId);
+      if (!next) return;
+      setCar(next);
+      setCurrentCarId(next.id);
     },
-    [car?.modelId, setCurrentCarId, toast],
+    [colorCars, setCurrentCarId],
   );
 
-  return { car, allAlloys, loading, error, fetchCarByColor };
+  return { car, allAlloys, colorCars, loading, error, selectColor };
 };
